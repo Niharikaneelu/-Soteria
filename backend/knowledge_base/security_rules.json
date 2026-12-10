@@ -1,0 +1,84 @@
+
+[
+    {
+        "rule_id": "GAP001",
+        "title": "Potential missing login rate limiting",
+        "behavior": "LOGIN",
+        "required_mechanism": "Rate Limiting",
+        "severity": "HIGH",
+        "confidence": "MEDIUM",
+        "cwe": "CWE-307",
+        "protection_markers": [
+            "limiter.limit",
+            "rate_limit",
+            "check_rate_limit",
+            "throttle"
+        ],
+        "recommendation": "Apply rate limiting to authentication attempts to reduce brute-force attacks."
+    },
+    {
+        "rule_id": "GAP002",
+        "title": "Potential missing authentication",
+        "behavior": "ADMIN",
+        "required_mechanism": "Authentication",
+        "severity": "HIGH",
+        "confidence": "MEDIUM",
+        "cwe": "CWE-306",
+        "protection_markers": [
+            "login_required",
+            "jwt_required",
+            "require_auth",
+            "check_authentication",
+            "authenticate_user"
+        ],
+        "recommendation": "Require authenticated users before granting access to administrative endpoints."
+    },
+    {
+        "rule_id": "GAP003",
+        "title": "Potential missing authorization",
+        "behavior": "ADMIN",
+        "required_mechanism": "Role-Based Access Control",
+        "severity": "HIGH",
+        "confidence": "MEDIUM",
+        "cwe": "CWE-862",
+        "protection_markers": [
+            "admin_required",
+            "roles_required",
+            "permission_required",
+            "check_permission",
+            "require_role"
+        ],
+        "recommendation": "Verify administrative roles and permissions before granting access."
+    },
+    {
+        "rule_id": "GAP004",
+        "title": "Potential missing file type validation",
+        "behavior": "UPLOAD",
+        "required_mechanism": "File Type Validation",
+        "severity": "HIGH",
+        "confidence": "MEDIUM",
+        "cwe": "CWE-434",
+        "protection_markers": [
+            "allowed_file",
+            "validate_file_type",
+            "check_file_type",
+            "validate_extension"
+        ],
+        "recommendation": "Validate uploaded file types using an allowlist and appropriate content inspection."
+    },
+    {
+        "rule_id": "GAP005",
+        "title": "Potential missing file size limitation",
+        "behavior": "UPLOAD",
+        "required_mechanism": "File Size Limitation",
+        "severity": "MEDIUM",
+        "confidence": "MEDIUM",
+        "cwe": "CWE-400",
+        "protection_markers": [
+            "validate_file_size",
+            "check_file_size",
+            "enforce_upload_limit"
+        ],
+        "recommendation": "Enforce maximum upload sizes at the application and server levels."
+    }
+]
