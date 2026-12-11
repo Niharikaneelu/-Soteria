@@ -3,14 +3,19 @@
 from unittest.mock import patch
 
 from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
 from fastapi.testclient import TestClient
 
-from backend.ai_engine.api import router
+from backend.ai_engine.api import ai_validation_exception_handler, router
 
 
 def _create_test_client() -> TestClient:
     app = FastAPI()
     app.include_router(router)
+    app.add_exception_handler(
+        RequestValidationError,
+        ai_validation_exception_handler,
+    )
     return TestClient(app)
 
 
@@ -164,3 +169,29 @@ def test_remediate_endpoint_handles_unexpected_exception_without_leaking_source(
     assert response.status_code == 500
     assert response.json()["detail"] == "AI remediation failed."
     assert "do-not-leak" not in response.text
+
+
+def test_remediate_endpoint_does_not_expose_oversized_or_invalid_source_code():
+    client = _create_test_client()
+
+    secret_marker = "TOP_SECRET_MARKER_DO_NOT_ECHO"
+    oversized_source = secret_marker + ("a" * 200050)
+    oversized_resp = client.post(
+        "/api/ai/remediate",
+        json={"source_code": oversized_source, "finding": {"line": 1}},
+    )
+
+    assert oversized_resp.status_code == 422
+    assert secret_marker not in oversized_resp.text
+    for item in oversized_resp.json()["detail"]:
+        assert "input" not in item
+
+    invalid_type_resp = client.post(
+        "/api/ai/remediate",
+        json={"source_code": 987654321, "finding": {"line": 1}},
+    )
+
+    assert invalid_type_resp.status_code == 422
+    assert "987654321" not in invalid_type_resp.text
+    for item in invalid_type_resp.json()["detail"]:
+        assert "input" not in item

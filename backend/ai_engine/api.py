@@ -5,7 +5,9 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 
 from backend.ai_engine.llm_client import OllamaClient
@@ -13,6 +15,26 @@ from backend.ai_engine.remediation_engine import remediate
 
 
 router = APIRouter(prefix="/api/ai", tags=["ai-engine"])
+
+
+async def ai_validation_exception_handler(
+    request: Request,
+    exc: RequestValidationError,
+) -> JSONResponse:
+    """Return HTTP 422 validation details without echoing submitted input."""
+
+    sanitized_errors = [
+        {
+            "loc": list(error.get("loc", ())),
+            "msg": str(error.get("msg", "Invalid input.")),
+            "type": str(error.get("type", "validation_error")),
+        }
+        for error in exc.errors()
+    ]
+    return JSONResponse(
+        status_code=422,
+        content={"detail": sanitized_errors},
+    )
 
 
 class RemediationRequest(BaseModel):
