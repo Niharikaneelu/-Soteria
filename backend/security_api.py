@@ -5,8 +5,14 @@ import subprocess
 import re
 
 from fastapi import FastAPI, HTTPException
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, field_validator
+
+from backend.ai_engine.api import (
+    ai_validation_exception_handler,
+    router as ai_router,
+)
 
 from backend.security_engine.parser import parse_source
 from backend.security_engine.graph_builder import (
@@ -46,6 +52,12 @@ app.add_middleware(
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"]
 )
+
+app.add_exception_handler(
+    RequestValidationError,
+    ai_validation_exception_handler,
+)
+app.include_router(ai_router)
 
 
 # 3. Define request schema
